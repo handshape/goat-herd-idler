@@ -1,7 +1,8 @@
 const registry = new Map();
+const baseUrl = import.meta.env?.BASE_URL ?? "/";
 
 export function defineSprite(key, file, tint) {
-  registry.set(key, { url: `/sprites/${file}`, tint, image: null });
+  registry.set(key, { url: `${baseUrl}sprites/${file}`, tint, image: null });
 }
 
 function loadImage(src) {
