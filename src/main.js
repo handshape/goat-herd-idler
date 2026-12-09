@@ -1,0 +1,81 @@
+import { createLoop } from "./loop.js";
+import {
+  createState,
+  load,
+  tick,
+  buy,
+  resetState,
+  startAutosave,
+  save
+} from "./state.js";
+import { createScene, WIDTH, HEIGHT } from "./scene.js";
+import { createHud } from "./ui/hud.js";
+import { defineSprite, loadSprites } from "./render/sprites.js";
+
+defineSprite("goat", "goat.svg");
+defineSprite("tree", "tree-deciduous.svg", "#4e7d3a");
+defineSprite("herder", "goatherd.svg");
+defineSprite("tea", "cup-soda.svg", "#8a5a2b");
+defineSprite("rock", "mountain.svg", "#7d7d85");
+defineSprite("fence", "fence.svg", "#8a6b4a");
+defineSprite("hay", "wheat.svg", "#d9a441");
+defineSprite("bin", "trash-2.svg", "#6b7280");
+defineSprite("banana", "banana.svg", "#e8c832");
+defineSprite("can", "cup-soda.svg", "#9aa3ad");
+defineSprite("keyboard", "keyboard.svg", "#555c66");
+defineSprite("pizza", "pizza.svg", "#d98e4a");
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const hudRoot = document.getElementById("hud");
+
+const state = load() ?? createState();
+let scene = null;
+let hud = null;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(window.innerWidth * dpr);
+  canvas.height = Math.round(window.innerHeight * dpr);
+}
+
+function render() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#1a1626";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const scale = Math.min(canvas.width / WIDTH, canvas.height / HEIGHT);
+  const ox = (canvas.width - WIDTH * scale) / 2;
+  const oy = (canvas.height - HEIGHT * scale) / 2;
+  ctx.setTransform(scale, 0, 0, scale, ox, oy);
+  scene.draw(ctx);
+}
+
+function onBuy(id) {
+  if (buy(state, id)) save(state);
+}
+
+function onReset() {
+  if (!window.confirm("Reset all progress?")) return;
+  resetState(state);
+}
+
+async function boot() {
+  await loadSprites();
+  scene = createScene(state);
+  hud = createHud(hudRoot, state, { onBuy, onReset });
+  window.addEventListener("resize", resize);
+  resize();
+  startAutosave(state);
+
+  const loop = createLoop(
+    (dt) => {
+      tick(state, dt);
+      scene.update(dt);
+      hud.update();
+    },
+    render
+  );
+  loop.start();
+}
+
+boot();
