@@ -1,8 +1,19 @@
-import { UPGRADES, upgradeCost, GOAT_CAP } from "./data/upgrades.js";
+import {
+  UPGRADES,
+  ZEN_UPGRADES,
+  upgradeCost,
+  zenUpgradeCost,
+  GOAT_CAP
+} from "./data/upgrades.js";
 
 const SAVE_KEY = "goat-herd-idler-save";
 const SAVE_VERSION = 1;
 export const PANIC_CAP = 50;
+
+export const OFFLINE_EFFICIENCY = 0.5;
+export const OFFLINE_CAP_SECONDS = 8 * 60 * 60;
+
+let lastSavedAt = Date.now();
 
 export function createState() {
   return {
@@ -10,6 +21,7 @@ export function createState() {
     coins: 0,
     goats: 1,
     upgradeLevels: { goat: 0, clover: 0, beds: 0, whistle: 0 },
+    zenLevels: { lotus: 0, garden: 0 },
     panic: 0,
     zen: 0
   };
@@ -26,6 +38,7 @@ export function incomeRate(state) {
     1.0 *
     (1 + 0.5 * state.upgradeLevels.clover) *
     (1 + 0.1 * state.upgradeLevels.whistle) *
+    (1 + 0.05 * state.zenLevels.lotus) *
     panicMult
   );
 }
@@ -49,15 +62,62 @@ export function buy(state, id) {
   return true;
 }
 
+export function canBuyZen(state, id) {
+  const def = ZEN_UPGRADES.find((u) => u.id === id);
+  return state.zen >= zenUpgradeCost(def, state.zenLevels[id]);
+}
+
+export function buyZen(state, id) {
+  if (!canBuyZen(state, id)) return false;
+  const def = ZEN_UPGRADES.find((u) => u.id === id);
+  state.zen -= zenUpgradeCost(def, state.zenLevels[id]);
+  state.zenLevels[id] += 1;
+  return true;
+}
+
+export function herdAfterAbsence(state, seconds) {
+  const herd = herdSize(state);
+  const elapsed = Math.min(Math.max(0, seconds), OFFLINE_CAP_SECONDS);
+  const lost = Math.floor((herd - 1) * (elapsed / OFFLINE_CAP_SECONDS));
+  return Math.max(1, herd - lost);
+}
+
+export function offlineEarnings(state, seconds) {
+  const elapsed = Math.min(Math.max(0, seconds), OFFLINE_CAP_SECONDS);
+  const herd = herdSize(state);
+  const remaining = herdAfterAbsence(state, seconds);
+  const perGoat = incomeRate(state) / herd;
+  const avgGoats = (herd + remaining) / 2;
+  return Math.floor(perGoat * avgGoats * elapsed * OFFLINE_EFFICIENCY);
+}
+
+export function grantOfflineEarnings(state) {
+  const seconds = Math.max(0, (Date.now() - lastSavedAt) / 1000);
+  const coins = offlineEarnings(state, seconds);
+  const herdBefore = herdSize(state);
+  const herdAfter = herdAfterAbsence(state, seconds);
+  if (coins > 0 || herdAfter < herdBefore) {
+    state.coins += coins;
+    state.goats = herdAfter;
+    state.upgradeLevels.goat = Math.max(0, herdAfter - 1);
+    lastSavedAt = Date.now();
+    save(state);
+  }
+  return { coins, seconds, lostGoats: herdBefore - herdAfter };
+}
+
 export function save(state) {
+  lastSavedAt = Date.now();
   try {
     localStorage.setItem(
       SAVE_KEY,
       JSON.stringify({
         version: SAVE_VERSION,
+        savedAt: lastSavedAt,
         coins: state.coins,
         goats: state.goats,
         upgradeLevels: state.upgradeLevels,
+        zenLevels: state.zenLevels,
         panic: state.panic,
         zen: state.zen
       })
@@ -73,12 +133,17 @@ export function load() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || data.version !== SAVE_VERSION) return null;
+    const savedAt = Number(data.savedAt) || 0;
+    lastSavedAt = savedAt > 0 ? savedAt : Date.now();
     const state = createState();
     state.coins = Math.max(0, Number(data.coins) || 0);
     state.goats = Math.min(Math.max(1, Math.round(Number(data.goats) || 1)), GOAT_CAP);
     state.upgradeLevels.goat = Math.max(0, state.goats - 1);
     for (const id of ["clover", "beds", "whistle"]) {
       state.upgradeLevels[id] = Math.max(0, Math.round(Number(data.upgradeLevels?.[id]) || 0));
+    }
+    for (const id of ["lotus", "garden"]) {
+      state.zenLevels[id] = Math.max(0, Math.round(Number(data.zenLevels?.[id]) || 0));
     }
     state.panic = Math.min(Math.max(0, Math.round(Number(data.panic) || 0)), PANIC_CAP);
     state.zen = Math.max(0, Math.round(Number(data.zen) || 0));
@@ -94,18 +159,24 @@ export function resetState(state) {
   } catch {
     // ignore
   }
+  lastSavedAt = Date.now();
   const fresh = createState();
   state.coins = fresh.coins;
   state.goats = fresh.goats;
   state.upgradeLevels = fresh.upgradeLevels;
+  state.zenLevels = fresh.zenLevels;
   state.panic = fresh.panic;
   state.zen = fresh.zen;
 }
 
-export function startAutosave(state) {
+export function startAutosave(state, onResumed) {
   setInterval(() => save(state), 10000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") save(state);
+    if (document.visibilityState === "hidden") {
+      save(state);
+    } else if (onResumed) {
+      onResumed();
+    }
   });
   window.addEventListener("beforeunload", () => save(state));
 }

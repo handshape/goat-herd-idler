@@ -1,5 +1,8 @@
-import { UPGRADES, GOAT_CAP, upgradeCost } from "../data/upgrades.js";
-import { incomeRate, canBuy, herdSize, PANIC_CAP } from "../state.js";
+import { UPGRADES, ZEN_UPGRADES, GOAT_CAP, upgradeCost, zenUpgradeCost } from "../data/upgrades.js";
+import { incomeRate, canBuy, canBuyZen, herdSize, PANIC_CAP } from "../state.js";
+
+const TOAST_DURATION_MS = 6000;
+const FATE_TOAST_DURATION_MS = 4500;
 
 export function createHud(root, state, actions) {
   root.innerHTML = `
@@ -12,9 +15,12 @@ export function createHud(root, state, actions) {
       </div>
       <div id="zen"></div>
     </div>
+    <div id="toast"></div>
     <div id="shop">
       <h2>Upgrades</h2>
       <div id="shop-items"></div>
+      <h2>Serenity</h2>
+      <div id="zen-shop-items"></div>
       <button id="reset" type="button">Reset</button>
     </div>
   `;
@@ -23,7 +29,9 @@ export function createHud(root, state, actions) {
   const rateEl = root.querySelector("#rate");
   const panicFill = root.querySelector("#panic-fill");
   const zenEl = root.querySelector("#zen");
+  const toastEl = root.querySelector("#toast");
   const itemsEl = root.querySelector("#shop-items");
+  const zenItemsEl = root.querySelector("#zen-shop-items");
   const resetBtn = root.querySelector("#reset");
 
   const itemEls = new Map();
@@ -47,7 +55,68 @@ export function createHud(root, state, actions) {
     });
   }
 
+  const zenItemEls = new Map();
+  for (const def of ZEN_UPGRADES) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shop-item";
+    btn.innerHTML = `
+      <span class="name"></span>
+      <span class="desc">${def.desc}</span>
+      <span class="level"></span>
+      <span class="cost"></span>
+    `;
+    btn.addEventListener("click", () => actions.onBuyZen(def.id));
+    zenItemsEl.appendChild(btn);
+    zenItemEls.set(def.id, {
+      btn,
+      name: btn.querySelector(".name"),
+      level: btn.querySelector(".level"),
+      cost: btn.querySelector(".cost")
+    });
+  }
+
   resetBtn.addEventListener("click", actions.onReset);
+
+  const toastQueue = [];
+  let toastTimer = 0;
+  let toastBusy = false;
+
+  function showNextToast() {
+    const next = toastQueue.shift();
+    if (!next) {
+      toastBusy = false;
+      return;
+    }
+    toastEl.textContent = next.text;
+    toastEl.classList.add("visible");
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("visible");
+      toastTimer = setTimeout(showNextToast, 450);
+    }, next.duration);
+  }
+
+  function enqueueToast(text, duration) {
+    toastQueue.push({ text, duration });
+    if (!toastBusy) {
+      toastBusy = true;
+      showNextToast();
+    }
+  }
+
+  function showAwayEarnings(seconds, coins, lostGoats, fates) {
+    const away = formatDuration(seconds);
+    const earned = formatCoins(coins);
+    let text = `While you were away (${away}), the herd earned ${earned} coins at half rate.`;
+    if (lostGoats > 0) {
+      const noun = lostGoats === 1 ? "goat wandered off" : "goats wandered off";
+      text += ` ${lostGoats} ${noun}.`;
+    }
+    enqueueToast(text, TOAST_DURATION_MS);
+    for (const fate of fates) {
+      enqueueToast(fate, FATE_TOAST_DURATION_MS);
+    }
+  }
 
   function update() {
     coinsEl.textContent = formatCoins(state.coins);
@@ -66,9 +135,31 @@ export function createHud(root, state, actions) {
         : `${formatCoins(upgradeCost(def, level))} coins`;
       els.btn.disabled = maxed || !canBuy(state, def.id);
     }
+
+    for (const def of ZEN_UPGRADES) {
+      const els = zenItemEls.get(def.id);
+      const level = state.zenLevels[def.id];
+      els.name.textContent = def.name;
+      els.level.textContent = `Level ${level}`;
+      els.cost.textContent = `${formatCoins(zenUpgradeCost(def, level))} Zen`;
+      els.btn.disabled = !canBuyZen(state, def.id);
+    }
   }
 
-  return { update };
+  return { update, showAwayEarnings };
+}
+
+function formatDuration(totalSeconds) {
+  const s = Math.floor(totalSeconds);
+  if (s >= 3600) {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  }
+  if (s >= 60) {
+    return `${Math.floor(s / 60)}m`;
+  }
+  return `${s}s`;
 }
 
 function formatCoins(n) {

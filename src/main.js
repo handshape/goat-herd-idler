@@ -4,13 +4,22 @@ import {
   load,
   tick,
   buy,
+  buyZen,
   resetState,
   startAutosave,
-  save
+  save,
+  grantOfflineEarnings
 } from "./state.js";
 import { createScene, WIDTH, HEIGHT } from "./scene.js";
 import { createHud } from "./ui/hud.js";
+import { FATES } from "./data/fates.js";
 import { defineSprite, loadSprites } from "./render/sprites.js";
+
+const TOAST_MIN_SECONDS = 60;
+
+function pickFate() {
+  return FATES[Math.floor(Math.random() * FATES.length)];
+}
 
 defineSprite("goat", "goat.svg");
 defineSprite("tree", "tree-deciduous.svg", "#4e7d3a");
@@ -54,18 +63,31 @@ function onBuy(id) {
   if (buy(state, id)) save(state);
 }
 
+function onBuyZen(id) {
+  if (buyZen(state, id)) save(state);
+}
+
 function onReset() {
   if (!window.confirm("Reset all progress?")) return;
   resetState(state);
 }
 
+function grantAwayEarnings() {
+  const { coins, seconds, lostGoats } = grantOfflineEarnings(state);
+  if (coins > 0 && seconds >= TOAST_MIN_SECONDS) {
+    const fates = lostGoats > 0 ? [pickFate()] : [];
+    hud.showAwayEarnings(seconds, coins, lostGoats, fates);
+  }
+}
+
 async function boot() {
   await loadSprites();
   scene = createScene(state);
-  hud = createHud(hudRoot, state, { onBuy, onReset });
+  hud = createHud(hudRoot, state, { onBuy, onBuyZen, onReset });
   window.addEventListener("resize", resize);
   resize();
-  startAutosave(state);
+  startAutosave(state, grantAwayEarnings);
+  grantAwayEarnings();
 
   const loop = createLoop(
     (dt) => {

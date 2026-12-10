@@ -29,8 +29,29 @@ export const UPGRADES = [
   }
 ];
 
+export const ZEN_UPGRADES = [
+  {
+    id: "lotus",
+    name: "Lotus Cushion",
+    desc: "+5% global income, per level.",
+    baseCost: 20,
+    scale: 1.6
+  },
+  {
+    id: "garden",
+    name: "Zen Garden",
+    desc: "+1 Zen per news bubble, per level.",
+    baseCost: 30,
+    scale: 1.8
+  }
+];
+
 export const GOAT_CAP = 30;
 
 export function upgradeCost(def, level) {
+  return Math.ceil(def.baseCost * Math.pow(def.scale, level));
+}
+
+export function zenUpgradeCost(def, level) {
   return Math.ceil(def.baseCost * Math.pow(def.scale, level));
 }
