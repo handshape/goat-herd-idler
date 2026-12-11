@@ -10,6 +10,64 @@ export const WIDTH = 1280;
 export const HEIGHT = 720;
 const HORIZON = 432;
 
+const DAY_LENGTH_SECONDS = 240;
+const START_PHASE = 0.68; // golden hour, so the first sunset arrives quickly
+
+// Sky gradient keyframes across the day (phase 0..1, midnight at 0).
+const SKY_KEYS = [
+  { t: 0.0, top: [18, 20, 52], mid: [30, 32, 72], bottom: [46, 42, 92] },
+  { t: 0.2, top: [255, 183, 120], mid: [255, 205, 150], bottom: [255, 226, 180] },
+  { t: 0.3, top: [120, 180, 235], mid: [170, 210, 245], bottom: [210, 235, 250] },
+  { t: 0.5, top: [90, 160, 230], mid: [150, 200, 240], bottom: [200, 230, 250] },
+  { t: 0.7, top: [255, 243, 214], mid: [255, 217, 142], bottom: [255, 184, 119] },
+  { t: 0.8, top: [255, 150, 100], mid: [230, 110, 110], bottom: [150, 80, 120] },
+  { t: 0.88, top: [40, 36, 80], mid: [50, 44, 96], bottom: [70, 56, 110] },
+  { t: 1.0, top: [18, 20, 52], mid: [30, 32, 72], bottom: [46, 42, 92] }
+];
+
+const HILL_DAY = [
+  [124, 181, 107],
+  [143, 200, 120]
+];
+const HILL_NIGHT = [
+  [32, 60, 56],
+  [40, 72, 62]
+];
+
+function rgb([r, g, b]) {
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function mixRgb(a, b, k) {
+  return a.map((v, i) => Math.round(v + (b[i] - v) * k));
+}
+
+function skyColorsAt(t) {
+  let a = SKY_KEYS[0];
+  let b = SKY_KEYS[SKY_KEYS.length - 1];
+  for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+    if (t >= SKY_KEYS[i].t && t <= SKY_KEYS[i + 1].t) {
+      a = SKY_KEYS[i];
+      b = SKY_KEYS[i + 1];
+      break;
+    }
+  }
+  const k = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t);
+  return {
+    top: mixRgb(a.top, b.top, k),
+    mid: mixRgb(a.mid, b.mid, k),
+    bottom: mixRgb(a.bottom, b.bottom, k)
+  };
+}
+
+// 0 in full day, 1 in full night, smooth ramps at dusk and dawn.
+function nightAmountAt(t) {
+  if (t >= 0.85 || t < 0.12) return 1;
+  if (t >= 0.72) return (t - 0.72) / 0.13;
+  if (t >= 0.12) return 1 - (t - 0.12) / 0.13;
+  return 0;
+}
+
 const BOUNDS = { xMin: 60, xMax: 1220, yMin: 470, yMax: 700 };
 
 const PROPS = [
@@ -42,6 +100,17 @@ export function createScene(state) {
   const coinPops = [];
   let coinPopTimer = 1;
   let nextGoatId = 0;
+  let dayPhase = START_PHASE;
+  let skyClock = 0;
+  const stars = [];
+  for (let i = 0; i < 70; i++) {
+    stars.push({
+      x: Math.random() * WIDTH,
+      y: Math.random() * (HORIZON - 70),
+      r: 0.6 + Math.random() * 1.2,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
 
   function syncGoats() {
     const target = herdSize(state);
@@ -59,7 +128,9 @@ export function createScene(state) {
     const actionFreq =
       1 + 0.2 * state.upgradeLevels.beds + 0.3 * state.upgradeLevels.radio;
     syncGoats();
-    city.update(dt);
+    dayPhase = (dayPhase + dt / DAY_LENGTH_SECONDS) % 1;
+    skyClock += dt;
+    city.update(dt, nightAmountAt(dayPhase));
     bubbles.update(dt, city, state);
     updateHerder(herder, dt, state.zenEarned);
 
@@ -75,7 +146,7 @@ export function createScene(state) {
       }
     }
 
-    const world = { bounds: BOUNDS, props, garbage, actionFreq };
+    const world = { bounds: BOUNDS, props, garbage, actionFreq, maxHopX: WIDTH * 0.15 };
     for (const goat of goats) updateGoat(goat, dt, world);
 
     coinPopTimer -= dt;
@@ -96,17 +167,75 @@ export function createScene(state) {
     }
   }
 
-  function drawSky(ctx) {
+  function drawSky(ctx, night) {
+    const c = skyColorsAt(dayPhase);
     const grad = ctx.createLinearGradient(0, 0, 0, HORIZON + 40);
-    grad.addColorStop(0, "#fff3d6");
-    grad.addColorStop(0.6, "#ffd98e");
-    grad.addColorStop(1, "#ffb877");
+    grad.addColorStop(0, rgb(c.top));
+    grad.addColorStop(0.6, rgb(c.mid));
+    grad.addColorStop(1, rgb(c.bottom));
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, WIDTH, HORIZON + 40);
   }
 
-  function drawHills(ctx) {
-    ctx.fillStyle = "#7cb56b";
+  function drawStars(ctx, night) {
+    if (night <= 0.02) return;
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    for (const s of stars) {
+      const twinkle = 0.55 + 0.45 * Math.sin(skyClock * 1.8 + s.phase);
+      ctx.globalAlpha = night * twinkle * 0.9;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function celestialPosition(p) {
+    return {
+      x: -60 + (WIDTH + 120) * p,
+      y: HORIZON - 30 - Math.sin(p * Math.PI) * (HORIZON - 130)
+    };
+  }
+
+  function drawGlow(ctx, x, y, radius, inner, outer) {
+    const glow = ctx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
+    glow.addColorStop(0, inner);
+    glow.addColorStop(1, outer);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawCelestial(ctx) {
+    const sunP = (dayPhase - 0.22) / 0.56;
+    if (sunP >= 0 && sunP <= 1) {
+      const { x, y } = celestialPosition(sunP);
+      drawGlow(ctx, x, y, 64, "rgba(255, 240, 180, 0.8)", "rgba(255, 240, 180, 0)");
+      ctx.fillStyle = "#ffe9a0";
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const moonP = ((((dayPhase - 0.8) % 1) + 1) % 1) / 0.42;
+    if (moonP >= 0 && moonP <= 1) {
+      const { x, y } = celestialPosition(moonP);
+      drawGlow(ctx, x, y, 46, "rgba(226, 232, 248, 0.5)", "rgba(226, 232, 248, 0)");
+      ctx.fillStyle = "#e9edf7";
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(190, 198, 220, 0.55)";
+      ctx.beginPath();
+      ctx.arc(x - 5, y + 3, 3.4, 0, Math.PI * 2);
+      ctx.arc(x + 4, y - 5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawHills(ctx, night) {
+    ctx.fillStyle = rgb(mixRgb(HILL_DAY[0], HILL_NIGHT[0], night));
     ctx.beginPath();
     ctx.moveTo(0, HORIZON + 20);
     ctx.quadraticCurveTo(320, HORIZON - 24, 640, HORIZON + 14);
@@ -116,7 +245,7 @@ export function createScene(state) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#8fc878";
+    ctx.fillStyle = rgb(mixRgb(HILL_DAY[1], HILL_NIGHT[1], night));
     ctx.beginPath();
     ctx.moveTo(0, HORIZON + 70);
     ctx.quadraticCurveTo(400, HORIZON + 30, 800, HORIZON + 76);
@@ -158,9 +287,12 @@ export function createScene(state) {
   }
 
   function draw(ctx) {
-    drawSky(ctx);
+    const night = nightAmountAt(dayPhase);
+    drawSky(ctx, night);
+    drawStars(ctx, night);
+    drawCelestial(ctx);
     city.draw(ctx);
-    drawHills(ctx);
+    drawHills(ctx, night);
     drawTree(ctx);
     drawPropsAndGarbage(ctx);
     drawHerder(ctx, herder);

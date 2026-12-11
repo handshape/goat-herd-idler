@@ -139,7 +139,7 @@ export function createCity(horizon, width) {
     }
   }
 
-  function update(dt) {
+  function update(dt, nightAmount = 0) {
     for (const building of buildings) {
       for (const win of building.windows) {
         if (win.incident > 0) {
@@ -148,7 +148,8 @@ export function createCity(horizon, width) {
         }
         win.flickerTimer -= dt;
         if (win.flickerTimer <= 0) {
-          win.lit = Math.random() < 0.6;
+          // Windows stay dark by day and light up after dark.
+          win.lit = Math.random() < 0.3 + 0.55 * nightAmount;
           win.flickerTimer = 2 + Math.random() * 8;
         }
       }
