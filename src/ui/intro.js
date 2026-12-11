@@ -1,0 +1,45 @@
+import { getSpriteSrc } from "../render/sprites.js";
+
+export function createIntro() {
+  const dialog = document.createElement("dialog");
+  dialog.className = "modal intro-modal";
+  dialog.setAttribute("data-theme", "goatherd");
+  dialog.setAttribute("aria-label", "Welcome to Goat Herd Idler");
+
+  const goatherdSrc = getSpriteSrc("herder");
+  dialog.innerHTML = `
+    <div class="modal-box intro-box">
+      ${goatherdSrc ? `<img class="intro-goatherd" src="${goatherdSrc}" alt="Your goatherd" />` : ""}
+      <h3 class="intro-title">Meet your goatherd</h3>
+      <p class="intro-text">
+        Through years of rigorous training &mdash; mostly napping in meadows &mdash;
+        you have been appointed Goatherd of the Hill. Your duties are simple: stand
+        outside, sip tea, and radiate an aura of unbothered professionalism. The
+        goats handle the economics.
+      </p>
+      <p class="intro-text">
+        Across the valley, the city produces a relentless stream of bad news. Every
+        headline earns the herd coins and distills a little Zen into your tea.
+        Gather enough Zen and your goatherd will meditate, elevate, and one day
+        ascend. Where to? Nobody knows. The goatherd knows.
+      </p>
+      <p class="intro-fineprint">
+        There is no win condition. There is only the herd, the hill, and the
+        gentle hum of accumulation.
+      </p>
+      <div class="modal-action">
+        <form method="dialog">
+          <button class="btn btn-primary" type="submit">Start herding</button>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(dialog);
+
+  return {
+    show() {
+      if (!dialog.open) dialog.showModal();
+    }
+  };
+}

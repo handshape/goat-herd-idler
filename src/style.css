@@ -1,3 +1,5 @@
+@import "./vendor/daisyui.css";
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -202,4 +204,65 @@ body {
 
 #reset:hover {
   background: rgba(255, 82, 82, 0.15);
+}
+
+/* Custom DaisyUI theme matching the game palette (dark purple + warm gold). */
+[data-theme="goatherd"] {
+  color-scheme: dark;
+  --color-base-100: oklch(23% 0.035 293);
+  --color-base-200: oklch(27% 0.04 293);
+  --color-base-300: oklch(31% 0.045 293);
+  --color-base-content: oklch(93% 0.03 85);
+  --color-primary: oklch(88% 0.1 85);
+  --color-primary-content: oklch(30% 0.06 70);
+  --color-secondary: oklch(72% 0.09 300);
+  --color-secondary-content: oklch(20% 0.03 300);
+  --color-accent: oklch(78% 0.13 145);
+  --color-accent-content: oklch(22% 0.04 145);
+  --color-neutral: oklch(18% 0.02 293);
+  --color-neutral-content: oklch(90% 0.02 293);
+  --color-info: oklch(74% 0.16 232);
+  --color-info-content: oklch(29% 0.066 243);
+  --color-success: oklch(76% 0.177 163);
+  --color-success-content: oklch(27% 0.077 168);
+  --color-warning: oklch(82% 0.189 84);
+  --color-warning-content: oklch(41% 0.112 45);
+  --color-error: oklch(71% 0.194 13);
+  --color-error-content: oklch(27% 0.105 12);
+}
+
+.intro-box {
+  text-align: center;
+}
+
+.intro-goatherd {
+  display: block;
+  width: 132px;
+  height: 132px;
+  margin: 0 auto 10px;
+}
+
+.intro-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 12px;
+}
+
+.intro-text {
+  font-size: 14px;
+  line-height: 1.55;
+  opacity: 0.92;
+  margin-bottom: 10px;
+}
+
+.intro-fineprint {
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.65;
+  margin-bottom: 4px;
+}
+
+.intro-box .modal-action {
+  justify-content: center;
 }

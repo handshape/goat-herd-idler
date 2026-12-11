@@ -28,7 +28,10 @@ async function decompressGzip(buffer) {
 }
 
 async function loadTinted(entry) {
-  if (!entry.tint && !entry.compressed) return loadImage(entry.url);
+  if (!entry.tint && !entry.compressed) {
+    entry.src = entry.url;
+    return loadImage(entry.url);
+  }
   try {
     const res = await fetch(entry.url);
     if (!res.ok) throw new Error(String(res.status));
@@ -41,11 +44,8 @@ async function loadTinted(entry) {
     if (entry.tint) text = text.replaceAll("currentColor", entry.tint);
     const blob = new Blob([text], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
-    try {
-      return await loadImage(url);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    entry.src = url;
+    return await loadImage(url);
   } catch {
     return loadImage(entry.url);
   }
@@ -64,6 +64,10 @@ export async function loadSprites() {
 
 export function getSprite(key) {
   return registry.get(key)?.image ?? null;
+}
+
+export function getSpriteSrc(key) {
+  return registry.get(key)?.src ?? null;
 }
 
 export function drawSprite(ctx, key, x, y, width, height, options = {}) {

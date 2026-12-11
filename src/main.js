@@ -12,6 +12,7 @@ import {
 } from "./state.js";
 import { createScene, WIDTH, HEIGHT } from "./scene.js";
 import { createHud } from "./ui/hud.js";
+import { createIntro } from "./ui/intro.js";
 import { FATES } from "./data/fates.js";
 import { defineSprite, loadSprites } from "./render/sprites.js";
 
@@ -42,9 +43,12 @@ const ctx = canvas.getContext("2d");
 const hudRoot = document.getElementById("hud");
 const shopRoot = document.getElementById("shop-root");
 
-const state = load() ?? createState();
+const loaded = load();
+const isNewGame = loaded === null;
+const state = loaded ?? createState();
 let scene = null;
 let hud = null;
+let intro = null;
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
@@ -74,6 +78,7 @@ function onBuyZen(id) {
 function onReset() {
   if (!window.confirm("Reset all progress?")) return;
   resetState(state);
+  intro?.show();
 }
 
 function grantAwayEarnings() {
@@ -88,10 +93,12 @@ async function boot() {
   await loadSprites();
   scene = createScene(state);
   hud = createHud(hudRoot, shopRoot, state, { onBuy, onBuyZen, onReset });
+  intro = createIntro();
   window.addEventListener("resize", resize);
   resize();
   startAutosave(state, grantAwayEarnings);
   grantAwayEarnings();
+  if (isNewGame) intro.show();
 
   const loop = createLoop(
     (dt) => {
