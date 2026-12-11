@@ -22,7 +22,7 @@ function pickFate() {
 }
 
 defineSprite("goat", "goat.svg");
-defineSprite("tree", "tree-deciduous.svg", "#4e7d3a");
+defineSprite("tree", "tree.svgz");
 defineSprite("herder", "goatherd.svgz");
 defineSprite("herder-meditating", "goatherd-meditating.svgz");
 defineSprite("herder-elevated", "goatherd-elevated.svgz");
@@ -40,6 +40,7 @@ defineSprite("pizza", "pizza.svg", "#d98e4a");
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const hudRoot = document.getElementById("hud");
+const shopRoot = document.getElementById("shop-root");
 
 const state = load() ?? createState();
 let scene = null;
@@ -47,8 +48,8 @@ let hud = null;
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(window.innerWidth * dpr);
-  canvas.height = Math.round(window.innerHeight * dpr);
+  canvas.width = Math.round(canvas.clientWidth * dpr);
+  canvas.height = Math.round(canvas.clientHeight * dpr);
 }
 
 function render() {
@@ -86,7 +87,7 @@ function grantAwayEarnings() {
 async function boot() {
   await loadSprites();
   scene = createScene(state);
-  hud = createHud(hudRoot, state, { onBuy, onBuyZen, onReset });
+  hud = createHud(hudRoot, shopRoot, state, { onBuy, onBuyZen, onReset });
   window.addEventListener("resize", resize);
   resize();
   startAutosave(state, grantAwayEarnings);

@@ -56,7 +56,8 @@ export function createScene(state) {
   }
 
   function update(dt) {
-    const actionFreq = 1 + 0.2 * state.upgradeLevels.beds;
+    const actionFreq =
+      1 + 0.2 * state.upgradeLevels.beds + 0.3 * state.upgradeLevels.radio;
     syncGoats();
     city.update(dt);
     bubbles.update(dt, city, state);

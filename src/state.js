@@ -20,8 +20,8 @@ export function createState() {
     version: SAVE_VERSION,
     coins: 0,
     goats: 1,
-    upgradeLevels: { goat: 0, clover: 0, beds: 0, whistle: 0 },
-    zenLevels: { lotus: 0, garden: 0 },
+    upgradeLevels: { goat: 0, clover: 0, beds: 0, radio: 0, meadow: 0, fences: 0, whistle: 0, bells: 0 },
+    zenLevels: { lotus: 0, garden: 0, mantra: 0 },
     panic: 0,
     zen: 0,
     zenEarned: 0
@@ -34,12 +34,15 @@ export function herdSize(state) {
 
 export function incomeRate(state) {
   const panicMult = 1 + 0.02 * Math.min(state.panic, PANIC_CAP);
+  const perGoat = 1.0 + 0.5 * state.upgradeLevels.meadow;
   return (
     herdSize(state) *
-    1.0 *
+    perGoat *
     (1 + 0.5 * state.upgradeLevels.clover) *
     (1 + 0.1 * state.upgradeLevels.whistle) *
+    (1 + 0.1 * state.upgradeLevels.bells) *
     (1 + 0.05 * state.zenLevels.lotus) *
+    (1 + 0.2 * state.zenLevels.mantra) *
     panicMult
   );
 }
@@ -48,9 +51,18 @@ export function tick(state, dt) {
   state.coins += incomeRate(state) * dt;
 }
 
+export function isUnlocked(state, def) {
+  if (!def.unlock) return true;
+  const { metric, value } = def.unlock;
+  if (metric === "goats") return herdSize(state) >= value;
+  if (metric === "zenEarned") return state.zenEarned >= value;
+  return true;
+}
+
 export function canBuy(state, id) {
-  if (id === "goat" && herdSize(state) >= GOAT_CAP) return false;
   const def = UPGRADES.find((u) => u.id === id);
+  if (!isUnlocked(state, def)) return false;
+  if (id === "goat" && herdSize(state) >= GOAT_CAP) return false;
   return state.coins >= upgradeCost(def, state.upgradeLevels[id]);
 }
 
@@ -65,6 +77,7 @@ export function buy(state, id) {
 
 export function canBuyZen(state, id) {
   const def = ZEN_UPGRADES.find((u) => u.id === id);
+  if (!isUnlocked(state, def)) return false;
   return state.zen >= zenUpgradeCost(def, state.zenLevels[id]);
 }
 
@@ -79,7 +92,8 @@ export function buyZen(state, id) {
 export function herdAfterAbsence(state, seconds) {
   const herd = herdSize(state);
   const elapsed = Math.min(Math.max(0, seconds), OFFLINE_CAP_SECONDS);
-  const lost = Math.floor((herd - 1) * (elapsed / OFFLINE_CAP_SECONDS));
+  const fenceMult = Math.pow(0.8, state.upgradeLevels.fences);
+  const lost = Math.floor((herd - 1) * (elapsed / OFFLINE_CAP_SECONDS) * fenceMult);
   return Math.max(1, herd - lost);
 }
 
@@ -141,10 +155,10 @@ export function load() {
     state.coins = Math.max(0, Number(data.coins) || 0);
     state.goats = Math.min(Math.max(1, Math.round(Number(data.goats) || 1)), GOAT_CAP);
     state.upgradeLevels.goat = Math.max(0, state.goats - 1);
-    for (const id of ["clover", "beds", "whistle"]) {
+    for (const id of ["clover", "beds", "radio", "meadow", "fences", "whistle", "bells"]) {
       state.upgradeLevels[id] = Math.max(0, Math.round(Number(data.upgradeLevels?.[id]) || 0));
     }
-    for (const id of ["lotus", "garden"]) {
+    for (const id of ["lotus", "garden", "mantra"]) {
       state.zenLevels[id] = Math.max(0, Math.round(Number(data.zenLevels?.[id]) || 0));
     }
     state.panic = Math.min(Math.max(0, Math.round(Number(data.panic) || 0)), PANIC_CAP);

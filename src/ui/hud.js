@@ -1,11 +1,11 @@
 import { UPGRADES, ZEN_UPGRADES, GOAT_CAP, upgradeCost, zenUpgradeCost } from "../data/upgrades.js";
-import { incomeRate, canBuy, canBuyZen, herdSize, PANIC_CAP } from "../state.js";
+import { incomeRate, canBuy, canBuyZen, isUnlocked, herdSize, PANIC_CAP } from "../state.js";
 
 const TOAST_DURATION_MS = 6000;
 const FATE_TOAST_DURATION_MS = 4500;
 
-export function createHud(root, state, actions) {
-  root.innerHTML = `
+export function createHud(hudRoot, shopRoot, state, actions) {
+  hudRoot.innerHTML = `
     <div id="stats">
       <div id="coins">0</div>
       <div id="rate"></div>
@@ -16,23 +16,24 @@ export function createHud(root, state, actions) {
       <div id="zen"></div>
     </div>
     <div id="toast"></div>
-    <div id="shop">
-      <h2>Upgrades</h2>
-      <div id="shop-items"></div>
-      <h2>Serenity</h2>
-      <div id="zen-shop-items"></div>
-      <button id="reset" type="button">Reset</button>
-    </div>
   `;
 
-  const coinsEl = root.querySelector("#coins");
-  const rateEl = root.querySelector("#rate");
-  const panicFill = root.querySelector("#panic-fill");
-  const zenEl = root.querySelector("#zen");
-  const toastEl = root.querySelector("#toast");
-  const itemsEl = root.querySelector("#shop-items");
-  const zenItemsEl = root.querySelector("#zen-shop-items");
-  const resetBtn = root.querySelector("#reset");
+  shopRoot.innerHTML = `
+    <h2>Upgrades</h2>
+    <div id="shop-items"></div>
+    <h2>Serenity</h2>
+    <div id="zen-shop-items"></div>
+    <button id="reset" type="button">Reset</button>
+  `;
+
+  const coinsEl = hudRoot.querySelector("#coins");
+  const rateEl = hudRoot.querySelector("#rate");
+  const panicFill = hudRoot.querySelector("#panic-fill");
+  const zenEl = hudRoot.querySelector("#zen");
+  const toastEl = hudRoot.querySelector("#toast");
+  const itemsEl = shopRoot.querySelector("#shop-items");
+  const zenItemsEl = shopRoot.querySelector("#zen-shop-items");
+  const resetBtn = shopRoot.querySelector("#reset");
 
   const itemEls = new Map();
   for (const def of UPGRADES) {
@@ -128,25 +129,40 @@ export function createHud(root, state, actions) {
       const els = itemEls.get(def.id);
       const level = state.upgradeLevels[def.id];
       const maxed = def.id === "goat" && herdSize(state) >= GOAT_CAP;
+      const unlocked = isUnlocked(state, def);
       els.name.textContent = def.name;
       els.level.textContent = `Level ${level}`;
-      els.cost.textContent = maxed
-        ? "Herd full"
-        : `${formatCoins(upgradeCost(def, level))} coins`;
-      els.btn.disabled = maxed || !canBuy(state, def.id);
+      els.cost.textContent = !unlocked
+        ? unlockText(def)
+        : maxed
+          ? "Herd full"
+          : `${formatCoins(upgradeCost(def, level))} coins`;
+      els.btn.classList.toggle("locked", !unlocked);
+      els.btn.disabled = !unlocked || maxed || !canBuy(state, def.id);
     }
 
     for (const def of ZEN_UPGRADES) {
       const els = zenItemEls.get(def.id);
       const level = state.zenLevels[def.id];
+      const unlocked = isUnlocked(state, def);
       els.name.textContent = def.name;
       els.level.textContent = `Level ${level}`;
-      els.cost.textContent = `${formatCoins(zenUpgradeCost(def, level))} Zen`;
-      els.btn.disabled = !canBuyZen(state, def.id);
+      els.cost.textContent = !unlocked
+        ? unlockText(def)
+        : `${formatCoins(zenUpgradeCost(def, level))} Zen`;
+      els.btn.classList.toggle("locked", !unlocked);
+      els.btn.disabled = !unlocked || !canBuyZen(state, def.id);
     }
   }
 
   return { update, showAwayEarnings };
+}
+
+function unlockText(def) {
+  const { metric, value } = def.unlock;
+  if (metric === "goats") return `Reach ${value} goats`;
+  if (metric === "zenEarned") return `Earn ${value} Zen`;
+  return "Locked";
 }
 
 function formatDuration(totalSeconds) {

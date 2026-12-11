@@ -7,7 +7,6 @@ const iconsDir = join(root, "node_modules", "lucide-static", "icons");
 const outDir = join(root, "public", "sprites");
 
 const ICONS = [
-  "tree-deciduous",
   "cup-soda",
   "mountain",
   "fence",

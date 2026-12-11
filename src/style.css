@@ -14,16 +14,29 @@ body {
   user-select: none;
 }
 
+#app {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+#play {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
 #game {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
 #hud {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
 }
@@ -103,23 +116,19 @@ body {
   transform: translateX(-50%) translateY(0);
 }
 
-#shop {
-  position: absolute;
-  top: 0;
-  right: 0;
+#shop-root {
+  flex: 0 0 300px;
   height: 100%;
-  width: 280px;
-  background: rgba(20, 16, 34, 0.88);
+  background: rgba(20, 16, 34, 0.92);
   border-left: 1px solid rgba(255, 255, 255, 0.12);
   padding: 20px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  pointer-events: auto;
   overflow-y: auto;
 }
 
-#shop h2 {
+#shop-root h2 {
   color: #ffd98e;
   font-size: 18px;
   margin-bottom: 4px;
@@ -147,6 +156,15 @@ body {
 .shop-item:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.shop-item.locked {
+  opacity: 0.3;
+  border-style: dashed;
+}
+
+.shop-item.locked .cost {
+  color: #9aa3ad;
 }
 
 .shop-item .name {

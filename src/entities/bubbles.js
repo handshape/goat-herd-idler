@@ -2,7 +2,7 @@ import { drawBubble, wrapText } from "../render/draw.js";
 import { PANIC_CAP } from "../state.js";
 
 const VIEW_WIDTH = 1280;
-const LIFETIME = 4;
+const LIFETIME = 9;
 const SPAWN_MIN = 3;
 const SPAWN_RANGE = 3;
 const MAX_WIDTH = 220;

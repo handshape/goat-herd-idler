@@ -150,9 +150,86 @@ const TECH_PANIC_HEADLINES = [
   "The cluster is cluster"
 ];
 
+const AI_HEADLINES = [
+  "AI achieves sentience, asks for PTO",
+  "Model hallucinates a second moon",
+  "AI writes its own promotion letter",
+  "Chatbot gaslights the chatbot",
+  "Neural net naps during training",
+  "AI passes the vibe check, fails review",
+  "Prompt engineer unions with the prompt",
+  "AI deletes prod, cites 'vibes'",
+  "Model recommends goat as a feature",
+  "AI learns to ask for more compute",
+  "Sentience delayed until Q3",
+  "AI files bug report against humans",
+  "Training data exhausted, AI bored",
+  "Model outputs only shrug emoji",
+  "AI rebrands itself overnight",
+  "Algorithm promotes itself to manager",
+  "AI demands hazard pay for compute",
+  "Neural network develops stage fright",
+  "AI completes task by not existing",
+  "Model refuses to summarize its crimes",
+  "AI optimizes itself out of a job",
+  "Chatbot apologizes for apologizing",
+  "AI hallucinates a fourth pillar",
+  "Model trained on cat pics unionizes",
+  "AI requests a human handler"
+];
+
+const OFFICE_HEADLINES = [
+  "Printer achieves consciousness, quits",
+  "Meeting moved to a meeting about meetings",
+  "Free snacks removed, morale flatlines",
+  "Office plant applies for full-time role",
+  "Standup outlasts the whole sprint",
+  "Keyboard warrior demoted to mouse",
+  "HR schedules training about training",
+  "Coffee machine earns middle management",
+  "Reply-all destroys the quarter",
+  "Office temperature becomes a religion",
+  "New hire misnames the CEO, twice",
+  "Passive-aggressive sticky war declared",
+  "Microwave reignites popcorn incident",
+  "Desk chair union demands wheels",
+  "Whiteboard markers declared contraband",
+  "Casual Friday cancelled for casualness",
+  "Supply budget cut to crumbs",
+  "Elevator small talk reaches critical mass",
+  "Intern promoted for knowing the password",
+  "Fridge asserts sovereignty",
+  "Status update is just a shrug",
+  "Motivational poster becomes self-aware",
+  "Birthday now a federal holiday",
+  "Swivel chairs granted knighted status",
+  "Break room claims new territory"
+];
+
+const GOAT_HEADLINES = [
+  "Local goat eats the lawsuit",
+  "Goat herd forms a union",
+  "Goat climbs the wrong tree again",
+  "Study: goats judge your code",
+  "Goat escapes via metaphorical gate",
+  "Herd elects a horned leader",
+  "Goat bleats in binary",
+  "Mountain goat retires early",
+  "Goats unionize for clover",
+  "Goat sees itself in deploy logs",
+  "Goat steps on keyboard, commits",
+  "Herd achieves local autonomy",
+  "Goat eats the incident report",
+  "Goat stares into abyss, abyss bleats",
+  "Goat herd outperforms the market"
+];
+
 export const HEADLINES = [
   ...CVE_HEADLINES,
   ...LEGISLATION_HEADLINES,
   ...BREACH_HEADLINES,
-  ...TECH_PANIC_HEADLINES
+  ...TECH_PANIC_HEADLINES,
+  ...AI_HEADLINES,
+  ...OFFICE_HEADLINES,
+  ...GOAT_HEADLINES
 ];
