@@ -83,7 +83,7 @@ export function updateGoat(goat, dt, world) {
         goat.hop = {
           fromX: goat.x,
           fromY: goat.y,
-          toX: rand(world.bounds.xMin, world.bounds.xMax),
+          toX: hopTargetX(goat, world),
           toY: rand(world.bounds.yMin, world.bounds.yMax),
           t: 0,
           duration: 0.5,
@@ -133,9 +133,19 @@ function toIdle(goat) {
   goat.timer = rand(0.8, 3.2);
 }
 
+// A hop destination within maxHopX of the goat, kept inside the bounds.
+function hopTargetX(goat, world) {
+  const { xMin, xMax } = world.bounds;
+  const span = Math.min(world.maxHopX, xMax - xMin);
+  return rand(Math.max(xMin, goat.x - span), Math.min(xMax, goat.x + span));
+}
+
 function pickAction(goat, world) {
   const roll = Math.random();
-  const freeProps = world.props.filter((p) => !p.occupied);
+  // Goats only hop to props within reach; distant ones are simply out of range.
+  const freeProps = world.props.filter(
+    (p) => !p.occupied && Math.abs(p.x - goat.x) <= world.maxHopX
+  );
   const freeGarbage = world.garbage.filter((g) => !g.eaten && !g.claimed);
 
   if (roll < 0.22 && freeProps.length > 0) {
