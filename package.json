@@ -7,9 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "sprites": "node scripts/copy-sprites.mjs"
+    "sprites": "node scripts/copy-sprites.mjs",
+    "og": "node scripts/make-og-image.mjs"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "lucide-static": "^1.89.0",
     "vite": "^8.4.2"
   }
