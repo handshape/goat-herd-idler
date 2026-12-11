@@ -60,7 +60,7 @@ export function createScene(state) {
     syncGoats();
     city.update(dt);
     bubbles.update(dt, city, state);
-    updateHerder(herder, dt);
+    updateHerder(herder, dt, state.zenEarned);
 
     for (const item of garbage) {
       if (!item.eaten) continue;

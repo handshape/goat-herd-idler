@@ -2,7 +2,12 @@ const registry = new Map();
 const baseUrl = import.meta.env?.BASE_URL ?? "/";
 
 export function defineSprite(key, file, tint) {
-  registry.set(key, { url: `${baseUrl}sprites/${file}`, tint, image: null });
+  registry.set(key, {
+    url: `${baseUrl}sprites/${file}`,
+    tint,
+    compressed: file.endsWith(".svgz"),
+    image: null
+  });
 }
 
 function loadImage(src) {
@@ -14,14 +19,27 @@ function loadImage(src) {
   });
 }
 
+async function decompressGzip(buffer) {
+  if (typeof DecompressionStream !== "function") {
+    throw new Error("DecompressionStream unavailable");
+  }
+  const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(stream).text();
+}
+
 async function loadTinted(entry) {
-  if (!entry.tint) return loadImage(entry.url);
+  if (!entry.tint && !entry.compressed) return loadImage(entry.url);
   try {
     const res = await fetch(entry.url);
     if (!res.ok) throw new Error(String(res.status));
-    const text = await res.text();
-    const tinted = text.replaceAll("currentColor", entry.tint);
-    const blob = new Blob([tinted], { type: "image/svg+xml" });
+    let text;
+    if (entry.compressed) {
+      text = await decompressGzip(await res.arrayBuffer());
+    } else {
+      text = await res.text();
+    }
+    if (entry.tint) text = text.replaceAll("currentColor", entry.tint);
+    const blob = new Blob([text], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
     try {
       return await loadImage(url);

@@ -38,7 +38,9 @@ export function createBubbleSystem(headlines) {
     const text = headlines[Math.floor(Math.random() * headlines.length)];
     active.push({ x: point.x, y: point.y, text, age: 0 });
     state.panic = Math.min(state.panic + 1, PANIC_CAP);
-    state.zen += 1 + state.zenLevels.garden;
+    const gained = 1 + state.zenLevels.garden;
+    state.zen += gained;
+    state.zenEarned += gained;
     city.flashIncident();
   }
 

@@ -23,7 +23,10 @@ function pickFate() {
 
 defineSprite("goat", "goat.svg");
 defineSprite("tree", "tree-deciduous.svg", "#4e7d3a");
-defineSprite("herder", "goatherd.svg");
+defineSprite("herder", "goatherd.svgz");
+defineSprite("herder-meditating", "goatherd-meditating.svgz");
+defineSprite("herder-elevated", "goatherd-elevated.svgz");
+defineSprite("herder-ascended", "goatherd-ascended.svgz");
 defineSprite("tea", "cup-soda.svg", "#8a5a2b");
 defineSprite("rock", "mountain.svg", "#7d7d85");
 defineSprite("fence", "fence.svg", "#8a6b4a");

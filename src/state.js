@@ -23,7 +23,8 @@ export function createState() {
     upgradeLevels: { goat: 0, clover: 0, beds: 0, whistle: 0 },
     zenLevels: { lotus: 0, garden: 0 },
     panic: 0,
-    zen: 0
+    zen: 0,
+    zenEarned: 0
   };
 }
 
@@ -119,7 +120,8 @@ export function save(state) {
         upgradeLevels: state.upgradeLevels,
         zenLevels: state.zenLevels,
         panic: state.panic,
-        zen: state.zen
+        zen: state.zen,
+        zenEarned: state.zenEarned
       })
     );
   } catch {
@@ -147,6 +149,10 @@ export function load() {
     }
     state.panic = Math.min(Math.max(0, Math.round(Number(data.panic) || 0)), PANIC_CAP);
     state.zen = Math.max(0, Math.round(Number(data.zen) || 0));
+    const zenEarned = Number(data.zenEarned);
+    state.zenEarned = Number.isFinite(zenEarned)
+      ? Math.max(0, Math.round(zenEarned))
+      : state.zen;
     return state;
   } catch {
     return null;
@@ -167,6 +173,7 @@ export function resetState(state) {
   state.zenLevels = fresh.zenLevels;
   state.panic = fresh.panic;
   state.zen = fresh.zen;
+  state.zenEarned = fresh.zenEarned;
 }
 
 export function startAutosave(state, onResumed) {
