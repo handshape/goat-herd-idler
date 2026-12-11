@@ -12,16 +12,18 @@ export function createIntro() {
       ${goatherdSrc ? `<img class="intro-goatherd" src="${goatherdSrc}" alt="Your goatherd" />` : ""}
       <h3 class="intro-title">Meet your goatherd</h3>
       <p class="intro-text">
-        Through years of rigorous training &mdash; mostly napping in meadows &mdash;
-        you have been appointed Goatherd of the Hill. Your duties are simple: stand
-        outside, sip tea, and radiate an aura of unbothered professionalism. The
-        goats handle the economics.
+        Once, your goatherd was a technologist &mdash; years of on-call
+        rotations, Friday deployments, and meetings about meetings. Then one
+        3am incident, finally and completely, had enough of the industry. They
+        quit to herd goats on a hill and seek zen. Their duties are simple now:
+        stand outside, sip tea, and radiate an aura of unbothered
+        professionalism. The goats handle the economics.
       </p>
       <p class="intro-text">
-        Across the valley, the city produces a relentless stream of bad news. Every
-        headline earns the herd coins and distills a little Zen into your tea.
-        Gather enough Zen and your goatherd will meditate, elevate, and one day
-        ascend. Where to? Nobody knows. The goatherd knows.
+        Across the valley, the city produces a relentless stream of bad news.
+        Every headline earns the herd coins and distills a little Zen into
+        their tea. Gather enough Zen and your goatherd will meditate, elevate,
+        and one day ascend. Where to? Nobody knows. The goatherd knows.
       </p>
       <p class="intro-fineprint">
         There is no win condition. There is only the herd, the hill, and the
