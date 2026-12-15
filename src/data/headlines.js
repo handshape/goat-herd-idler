@@ -28,7 +28,17 @@ const CVE_HEADLINES = [
   "CVE-2026-8181: mirror shows last commit",
   "Root exploit via the root vegetable",
   "CVE-2026-2026: calendar invites itself",
-  "Patch Tuesday cancelled due to feelings"
+  "Patch Tuesday cancelled due to feelings",
+  "CVE-2026-142748: the worm that won't die",
+  "Patched, then compromised by the same CVE",
+  "Critical Windows CVE keeps getting hammered",
+  "CVE-2026-140097: Vite joins the blacklist",
+  "Zero-day exploited two months before patch",
+  "Bootkit moved into the firewall itself",
+  "Exploit free-for-all on the big Windows CVE",
+  "AI hacker crew raids NASA and 80 agencies",
+  "Worm recruits AI agents to spread further",
+  "Stolen keys outlive the patch, somehow"
 ];
 
 const LEGISLATION_HEADLINES = [
@@ -56,7 +66,11 @@ const LEGISLATION_HEADLINES = [
   "Act: the internet is a public utility",
   "Committee punts bill to next decade",
   "Law mandates plain-text passwords",
-  "Directive: clouds must not be overcast"
+  "Directive: clouds must not be overcast",
+  "EU sanctions unit over supermarket hacks",
+  "FSB accused of poking the power grid",
+  "Court shrugs at TV ownership repeal",
+  "Sanctions hit devs who already left"
 ];
 
 const BREACH_HEADLINES = [
@@ -84,7 +98,15 @@ const BREACH_HEADLINES = [
   "Espresso machine has prod access",
   "STEM class forked the repo",
   "Elevator inspector holds admin creds",
-  "Snake charmer owns the DNS zone"
+  "Snake charmer owns the DNS zone",
+  "Budget airline leaks your seat preference",
+  "Payment firm lost everyone's boarding pass",
+  "Grocery giant's cyber week: A$180 million",
+  "Reserve bank went offline. On purpose.",
+  "Bank's advice: please open another bank",
+  "Ministry panics, unplugs every system",
+  "World leaders' passports found unsecured",
+  "Ransomware gang arrested mid-encryption"
 ];
 
 const TECH_PANIC_HEADLINES = [
@@ -147,7 +169,20 @@ const TECH_PANIC_HEADLINES = [
   "Nobody can read the config anymore",
   "Monolith split into two monoliths",
   "It was DNS. It's always DNS.",
-  "The cluster is cluster"
+  "The cluster is cluster",
+  "Cloud outage: recovery needs permission",
+  "Microsoft said Code Red, then went dark",
+  "NASA reboots Voyager, 1 light-day away",
+  "Support articles need verified login now",
+  "Electron dies; Discord rises in Rust",
+  "Monkeys solve knapsack, allegedly",
+  "Delivery drones: noise complaints soar",
+  "Satellites everywhere, rockets nowhere",
+  "Astronauts stranded: no ride up today",
+  "Custom space program, gently used",
+  "GTA VI achievement gets players banned",
+  "Exomoon spotted; host star unknown",
+  "Zombie planets: life signs, probably not"
 ];
 
 const AI_HEADLINES = [
@@ -175,7 +210,15 @@ const AI_HEADLINES = [
   "Chatbot apologizes for apologizing",
   "AI hallucinates a fourth pillar",
   "Model trained on cat pics unionizes",
-  "AI requests a human handler"
+  "AI requests a human handler",
+  "AI-assisted attack assists the attackers",
+  "Supply chain hit via AI-upgraded software",
+  "AI vultures buy startups, eat the data",
+  "Regulators beg vultures to stop eating",
+  "Free agent now nags across every device",
+  "AI says its own risks are harder to assess",
+  "Smart camera ToS: your garage, our model",
+  "Terms revised after someone read them"
 ];
 
 const OFFICE_HEADLINES = [
@@ -203,7 +246,9 @@ const OFFICE_HEADLINES = [
   "Motivational poster becomes self-aware",
   "Birthday now a federal holiday",
   "Swivel chairs granted knighted status",
-  "Break room claims new territory"
+  "Break room claims new territory",
+  "Help wanted: ignore all prior instructions",
+  "Healthcare CEO haul: $17M, says report"
 ];
 
 const GOAT_HEADLINES = [
@@ -221,7 +266,12 @@ const GOAT_HEADLINES = [
   "Herd achieves local autonomy",
   "Goat eats the incident report",
   "Goat stares into abyss, abyss bleats",
-  "Goat herd outperforms the market"
+  "Goat herd outperforms the market",
+  "Goat solves knapsack problem, cites vibes",
+  "Goat outbids AI vulture for dead startup",
+  "Herd grazes straight through the firewall",
+  "Goat demands entitlement-verified login",
+  "Drone drops snacks; herd unimpressed"
 ];
 
 export const HEADLINES = [
