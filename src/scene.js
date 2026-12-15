@@ -5,6 +5,7 @@ import { createHerder, updateHerder, drawHerder } from "./entities/herder.js";
 import { drawSprite } from "./render/sprites.js";
 import { herdSize } from "./state.js";
 import { HEADLINES } from "./data/headlines.js";
+import { christmas } from "./theme.js";
 
 export const WIDTH = 1280;
 export const HEIGHT = 720;
@@ -33,6 +34,18 @@ const HILL_NIGHT = [
   [32, 60, 56],
   [40, 72, 62]
 ];
+
+// Snow-covered variants used during the Christmas season.
+const HILL_DAY_XMAS = [
+  [222, 230, 240],
+  [238, 244, 250]
+];
+const HILL_NIGHT_XMAS = [
+  [128, 140, 162],
+  [148, 160, 182]
+];
+
+const SNOW_FLAKES = 110;
 
 function rgb([r, g, b]) {
   return `rgb(${r}, ${g}, ${b})`;
@@ -111,6 +124,16 @@ export function createScene(state) {
       phase: Math.random() * Math.PI * 2
     });
   }
+  const snow = christmas
+    ? Array.from({ length: SNOW_FLAKES }, () => ({
+        x: Math.random() * WIDTH,
+        y: Math.random() * HEIGHT,
+        r: 0.8 + Math.random() * 1.8,
+        speed: 18 + Math.random() * 34,
+        drift: Math.random() * Math.PI * 2,
+        driftSpeed: 0.5 + Math.random() * 1.2
+      }))
+    : null;
 
   function syncGoats() {
     const target = herdSize(state);
@@ -164,6 +187,20 @@ export function createScene(state) {
     for (let i = coinPops.length - 1; i >= 0; i--) {
       coinPops[i].age += dt;
       if (coinPops[i].age > 1) coinPops.splice(i, 1);
+    }
+
+    if (snow) {
+      for (const flake of snow) {
+        flake.y += flake.speed * dt;
+        flake.drift += flake.driftSpeed * dt;
+        flake.x += Math.sin(flake.drift) * 14 * dt;
+        if (flake.y > HEIGHT + 4) {
+          flake.y = -4;
+          flake.x = Math.random() * WIDTH;
+        }
+        if (flake.x < -4) flake.x = WIDTH + 4;
+        if (flake.x > WIDTH + 4) flake.x = -4;
+      }
     }
   }
 
@@ -235,7 +272,10 @@ export function createScene(state) {
   }
 
   function drawHills(ctx, night) {
-    ctx.fillStyle = rgb(mixRgb(HILL_DAY[0], HILL_NIGHT[0], night));
+    const dayHills = christmas ? HILL_DAY_XMAS : HILL_DAY;
+    const nightHills = christmas ? HILL_NIGHT_XMAS : HILL_NIGHT;
+
+    ctx.fillStyle = rgb(mixRgb(dayHills[0], nightHills[0], night));
     ctx.beginPath();
     ctx.moveTo(0, HORIZON + 20);
     ctx.quadraticCurveTo(320, HORIZON - 24, 640, HORIZON + 14);
@@ -245,7 +285,7 @@ export function createScene(state) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = rgb(mixRgb(HILL_DAY[1], HILL_NIGHT[1], night));
+    ctx.fillStyle = rgb(mixRgb(dayHills[1], nightHills[1], night));
     ctx.beginPath();
     ctx.moveTo(0, HORIZON + 70);
     ctx.quadraticCurveTo(400, HORIZON + 30, 800, HORIZON + 76);
@@ -286,6 +326,19 @@ export function createScene(state) {
     }
   }
 
+  function drawSnow(ctx) {
+    if (!snow) return;
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    for (const flake of snow) {
+      ctx.globalAlpha = 0.45 + (flake.r - 0.8) * 0.2;
+      ctx.beginPath();
+      ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function draw(ctx) {
     const night = nightAmountAt(dayPhase);
     drawSky(ctx, night);
@@ -302,6 +355,7 @@ export function createScene(state) {
 
     drawCoinPops(ctx);
     bubbles.draw(ctx);
+    drawSnow(ctx);
   }
 
   return { update, draw };

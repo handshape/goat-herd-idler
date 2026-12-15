@@ -1,9 +1,10 @@
 import { getSpriteSrc } from "../render/sprites.js";
+import { themeName, christmas } from "../theme.js";
 
 export function createIntro() {
   const dialog = document.createElement("dialog");
   dialog.className = "modal intro-modal";
-  dialog.setAttribute("data-theme", "goatherd");
+  dialog.setAttribute("data-theme", themeName());
   dialog.setAttribute("aria-label", "Welcome to Goat Herd Idler");
 
   const goatherdSrc = getSpriteSrc("herder");
@@ -29,6 +30,13 @@ export function createIntro() {
         There is no win condition. There is only the herd, the hill, and the
         gentle hum of accumulation.
       </p>
+      ${
+        christmas
+          ? `<p class="intro-fineprint">
+        It is briefly Christmas on the hill. The goats are unimpressed.
+      </p>`
+          : ""
+      }
       <div class="modal-action">
         <form method="dialog">
           <button class="btn btn-primary" type="submit">Start herding</button>
