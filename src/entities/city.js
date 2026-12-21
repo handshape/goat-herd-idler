@@ -22,7 +22,8 @@ const DISASTERS = [
   { id: "sparks", duration: 10 }
 ];
 
-export function createCity(horizon, width) {
+export function createCity(horizon, width, opts = {}) {
+  const litBoost = opts.litBoost ?? 0;
   const buildings = [];
   const count = 8 + Math.floor(Math.random() * 5);
   let x = -20;
@@ -148,8 +149,9 @@ export function createCity(horizon, width) {
         }
         win.flickerTimer -= dt;
         if (win.flickerTimer <= 0) {
-          // Windows stay dark by day and light up after dark.
-          win.lit = Math.random() < 0.3 + 0.55 * nightAmount;
+          // Windows stay dark by day and light up after dark; litBoost
+          // (e.g. New Year's Eve) keeps more of them glowing.
+          win.lit = Math.random() < 0.3 + 0.55 * nightAmount + litBoost;
           win.flickerTimer = 2 + Math.random() * 8;
         }
       }

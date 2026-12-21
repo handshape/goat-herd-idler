@@ -15,7 +15,7 @@ import { createHud } from "./ui/hud.js";
 import { createIntro } from "./ui/intro.js";
 import { FATES } from "./data/fates.js";
 import { defineSprite, loadSprites } from "./render/sprites.js";
-import { applyTheme, christmas } from "./theme.js";
+import { applyTheme, season } from "./theme.js";
 
 const TOAST_MIN_SECONDS = 60;
 
@@ -59,7 +59,7 @@ function resize() {
 
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = christmas ? "#0e1a15" : "#1a1626";
+  ctx.fillStyle = season?.backdrop ?? "#1a1626";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   const scale = Math.min(canvas.width / WIDTH, canvas.height / HEIGHT);
   const ox = (canvas.width - WIDTH * scale) / 2;

@@ -1,5 +1,5 @@
 import { getSpriteSrc } from "../render/sprites.js";
-import { themeName, christmas } from "../theme.js";
+import { themeName, season } from "../theme.js";
 
 export function createIntro() {
   const dialog = document.createElement("dialog");
@@ -31,10 +31,8 @@ export function createIntro() {
         gentle hum of accumulation.
       </p>
       ${
-        christmas
-          ? `<p class="intro-fineprint">
-        It is briefly Christmas on the hill. The goats are unimpressed.
-      </p>`
+        season
+          ? `<p class="intro-fineprint">${season.introLine}</p>`
           : ""
       }
       <div class="modal-action">

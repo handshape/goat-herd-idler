@@ -51,8 +51,8 @@ body {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(20, 16, 34, 0.72);
+  border: 1px solid var(--hud-line, rgba(255, 255, 255, 0.1));
+  background: var(--hud-bg, rgba(20, 16, 34, 0.72));
 }
 
 #coins {
@@ -106,9 +106,9 @@ body {
   transform: translateX(-50%) translateY(-10px);
   max-width: min(560px, 70vw);
   padding: 10px 18px;
-  border: 1px solid rgba(255, 217, 142, 0.4);
+  border: 1px solid var(--toast-line, rgba(255, 217, 142, 0.4));
   border-radius: 12px;
-  background: rgba(20, 16, 34, 0.92);
+  background: var(--hud-bg-solid, rgba(20, 16, 34, 0.92));
   color: #ffe9b8;
   font-size: 14px;
   text-align: center;
@@ -125,7 +125,7 @@ body {
 #shop-root {
   flex: 0 0 300px;
   height: 100%;
-  background: rgba(20, 16, 34, 0.92);
+  background: var(--hud-bg-solid, rgba(20, 16, 34, 0.92));
   border-left: 1px solid rgba(255, 255, 255, 0.12);
   padding: 20px 16px;
   display: flex;
@@ -135,7 +135,7 @@ body {
 }
 
 #shop-root h2 {
-  color: #ffd98e;
+  color: var(--shop-title, #ffd98e);
   font-size: 18px;
   margin-bottom: 4px;
 }
@@ -276,7 +276,7 @@ body {
   justify-content: center;
 }
 
-/* Temporary Christmas season theme (auto-enabled Dec 15-26, see theme.js). */
+/* Christmas season theme (auto-enabled Dec 15-26; see holidays.js). */
 [data-theme="goatherd-xmas"] {
   color-scheme: dark;
   --color-base-100: oklch(21% 0.045 160);
@@ -299,33 +299,281 @@ body {
   --color-warning-content: oklch(38% 0.09 60);
   --color-error: oklch(66% 0.2 25);
   --color-error-content: oklch(97% 0.02 25);
+  --hud-bg: rgba(10, 24, 18, 0.72);
+  --hud-bg-solid: rgba(10, 24, 18, 0.92);
+  --hud-line: rgba(255, 255, 255, 0.14);
+  --toast-line: rgba(255, 217, 142, 0.45);
+  --shop-title: #ffe9b8;
 }
 
 body.xmas {
   background: #0e1a15;
 }
 
-body.xmas #stats {
-  background: rgba(10, 24, 18, 0.72);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
 body.xmas #panic-fill {
   background: linear-gradient(90deg, #3fae6d, #ff5252);
 }
 
-body.xmas #toast {
-  background: rgba(10, 24, 18, 0.92);
-  border-color: rgba(255, 217, 142, 0.45);
-}
-
 body.xmas #shop-root {
-  background: rgba(10, 24, 18, 0.92);
   border-left: 4px solid transparent;
   border-image: repeating-linear-gradient(45deg, #d64545 0 7px, #f4f1e8 7px 14px)
     1;
 }
 
-body.xmas #shop-root h2 {
-  color: #ffe9b8;
+[data-theme="goatherd-nye"] {
+  color-scheme: dark;
+  --color-base-100: oklch(18% 0.05 262);
+  --color-base-200: oklch(22% 0.055 262);
+  --color-base-300: oklch(26% 0.06 262);
+  --color-base-content: oklch(96% 0.02 90);
+  --color-primary: oklch(85% 0.14 85);
+  --color-primary-content: oklch(28% 0.08 70);
+  --color-secondary: oklch(70% 0.09 262);
+  --color-secondary-content: oklch(96% 0.02 262);
+  --color-accent: oklch(80% 0.12 85);
+  --color-accent-content: oklch(28% 0.08 70);
+  --color-neutral: oklch(14% 0.04 262);
+  --color-neutral-content: oklch(90% 0.02 262);
+  --hud-bg: rgba(10, 14, 38, 0.72);
+  --hud-bg-solid: rgba(10, 14, 38, 0.92);
+  --hud-line: rgba(255, 215, 0, 0.25);
+  --toast-line: rgba(255, 215, 0, 0.45);
+  --shop-title: #ffe9a0;
+}
+
+[data-theme="goatherd-cny"] {
+  color-scheme: dark;
+  --color-base-100: oklch(20% 0.06 25);
+  --color-base-200: oklch(24% 0.065 25);
+  --color-base-300: oklch(28% 0.07 25);
+  --color-base-content: oklch(96% 0.02 85);
+  --color-primary: oklch(62% 0.21 25);
+  --color-primary-content: oklch(97% 0.02 25);
+  --color-secondary: oklch(84% 0.13 85);
+  --color-secondary-content: oklch(30% 0.07 70);
+  --color-accent: oklch(75% 0.15 45);
+  --color-accent-content: oklch(25% 0.06 45);
+  --color-neutral: oklch(15% 0.04 25);
+  --color-neutral-content: oklch(90% 0.02 25);
+  --hud-bg: rgba(36, 10, 10, 0.72);
+  --hud-bg-solid: rgba(36, 10, 10, 0.92);
+  --hud-line: rgba(244, 197, 66, 0.3);
+  --toast-line: rgba(244, 197, 66, 0.5);
+  --shop-title: #f4c542;
+}
+
+[data-theme="goatherd-valentines"] {
+  color-scheme: dark;
+  --color-base-100: oklch(22% 0.05 350);
+  --color-base-200: oklch(26% 0.055 350);
+  --color-base-300: oklch(30% 0.06 350);
+  --color-base-content: oklch(97% 0.015 350);
+  --color-primary: oklch(75% 0.16 350);
+  --color-primary-content: oklch(25% 0.06 350);
+  --color-secondary: oklch(85% 0.08 350);
+  --color-secondary-content: oklch(28% 0.05 350);
+  --color-accent: oklch(80% 0.1 10);
+  --color-accent-content: oklch(26% 0.06 10);
+  --color-neutral: oklch(17% 0.04 350);
+  --color-neutral-content: oklch(92% 0.015 350);
+  --hud-bg: rgba(38, 12, 24, 0.72);
+  --hud-bg-solid: rgba(38, 12, 24, 0.92);
+  --hud-line: rgba(255, 126, 182, 0.3);
+  --toast-line: rgba(255, 126, 182, 0.5);
+  --shop-title: #ffc2d1;
+}
+
+[data-theme="goatherd-stpatricks"] {
+  color-scheme: dark;
+  --color-base-100: oklch(20% 0.05 152);
+  --color-base-200: oklch(24% 0.055 152);
+  --color-base-300: oklch(28% 0.06 152);
+  --color-base-content: oklch(96% 0.02 100);
+  --color-primary: oklch(70% 0.17 150);
+  --color-primary-content: oklch(20% 0.05 150);
+  --color-secondary: oklch(82% 0.13 130);
+  --color-secondary-content: oklch(22% 0.06 130);
+  --color-accent: oklch(84% 0.14 85);
+  --color-accent-content: oklch(28% 0.07 70);
+  --color-neutral: oklch(15% 0.04 152);
+  --color-neutral-content: oklch(90% 0.02 152);
+  --hud-bg: rgba(10, 30, 18, 0.72);
+  --hud-bg-solid: rgba(10, 30, 18, 0.92);
+  --hud-line: rgba(107, 207, 127, 0.3);
+  --toast-line: rgba(107, 207, 127, 0.5);
+  --shop-title: #b8e6c0;
+}
+
+[data-theme="goatherd-easter"] {
+  color-scheme: dark;
+  --color-base-100: oklch(24% 0.035 300);
+  --color-base-200: oklch(28% 0.04 300);
+  --color-base-300: oklch(32% 0.045 300);
+  --color-base-content: oklch(96% 0.02 95);
+  --color-primary: oklch(88% 0.09 95);
+  --color-primary-content: oklch(30% 0.05 80);
+  --color-secondary: oklch(82% 0.07 300);
+  --color-secondary-content: oklch(25% 0.04 300);
+  --color-accent: oklch(85% 0.06 350);
+  --color-accent-content: oklch(28% 0.05 350);
+  --color-neutral: oklch(19% 0.03 300);
+  --color-neutral-content: oklch(92% 0.02 300);
+  --hud-bg: rgba(32, 26, 44, 0.72);
+  --hud-bg-solid: rgba(32, 26, 44, 0.92);
+  --hud-line: rgba(214, 194, 255, 0.3);
+  --toast-line: rgba(214, 194, 255, 0.5);
+  --shop-title: #e7d6ff;
+}
+
+[data-theme="goatherd-canada"] {
+  color-scheme: dark;
+  --color-base-100: oklch(21% 0.04 25);
+  --color-base-200: oklch(25% 0.045 25);
+  --color-base-300: oklch(29% 0.05 25);
+  --color-base-content: oklch(97% 0.01 0);
+  --color-primary: oklch(60% 0.22 27);
+  --color-primary-content: oklch(97% 0.01 27);
+  --color-secondary: oklch(95% 0.01 0);
+  --color-secondary-content: oklch(25% 0.05 27);
+  --color-accent: oklch(70% 0.15 27);
+  --color-accent-content: oklch(22% 0.06 27);
+  --color-neutral: oklch(16% 0.03 25);
+  --color-neutral-content: oklch(92% 0.01 25);
+  --hud-bg: rgba(34, 12, 12, 0.72);
+  --hud-bg-solid: rgba(34, 12, 12, 0.92);
+  --hud-line: rgba(255, 255, 255, 0.22);
+  --toast-line: rgba(255, 120, 120, 0.5);
+  --shop-title: #ffb3b3;
+}
+
+[data-theme="goatherd-thanksgiving"] {
+  color-scheme: dark;
+  --color-base-100: oklch(21% 0.045 55);
+  --color-base-200: oklch(25% 0.05 55);
+  --color-base-300: oklch(29% 0.055 55);
+  --color-base-content: oklch(96% 0.02 85);
+  --color-primary: oklch(72% 0.16 55);
+  --color-primary-content: oklch(24% 0.06 45);
+  --color-secondary: oklch(60% 0.09 50);
+  --color-secondary-content: oklch(94% 0.02 50);
+  --color-accent: oklch(78% 0.13 75);
+  --color-accent-content: oklch(26% 0.06 60);
+  --color-neutral: oklch(16% 0.035 55);
+  --color-neutral-content: oklch(90% 0.02 55);
+  --hud-bg: rgba(34, 22, 12, 0.72);
+  --hud-bg-solid: rgba(34, 22, 12, 0.92);
+  --hud-line: rgba(232, 163, 61, 0.3);
+  --toast-line: rgba(232, 163, 61, 0.5);
+  --shop-title: #e8a33d;
+}
+
+[data-theme="goatherd-halloween"] {
+  color-scheme: dark;
+  --color-base-100: oklch(17% 0.045 300);
+  --color-base-200: oklch(21% 0.05 300);
+  --color-base-300: oklch(25% 0.055 300);
+  --color-base-content: oklch(95% 0.02 60);
+  --color-primary: oklch(72% 0.18 55);
+  --color-primary-content: oklch(22% 0.06 45);
+  --color-secondary: oklch(58% 0.16 300);
+  --color-secondary-content: oklch(95% 0.02 300);
+  --color-accent: oklch(65% 0.14 320);
+  --color-accent-content: oklch(95% 0.02 320);
+  --color-neutral: oklch(13% 0.035 300);
+  --color-neutral-content: oklch(88% 0.02 300);
+  --hud-bg: rgba(22, 12, 32, 0.72);
+  --hud-bg-solid: rgba(22, 12, 32, 0.92);
+  --hud-line: rgba(255, 140, 26, 0.3);
+  --toast-line: rgba(255, 140, 26, 0.5);
+  --shop-title: #ffb347;
+}
+
+[data-theme="goatherd-remembrance"] {
+  color-scheme: dark;
+  --color-base-100: oklch(21% 0.015 260);
+  --color-base-200: oklch(25% 0.018 260);
+  --color-base-300: oklch(29% 0.02 260);
+  --color-base-content: oklch(92% 0.01 260);
+  --color-primary: oklch(55% 0.12 25);
+  --color-primary-content: oklch(95% 0.01 25);
+  --color-secondary: oklch(68% 0.02 260);
+  --color-secondary-content: oklch(20% 0.02 260);
+  --color-accent: oklch(62% 0.08 25);
+  --color-accent-content: oklch(95% 0.01 25);
+  --color-neutral: oklch(16% 0.012 260);
+  --color-neutral-content: oklch(88% 0.01 260);
+  --hud-bg: rgba(24, 24, 28, 0.72);
+  --hud-bg-solid: rgba(24, 24, 28, 0.92);
+  --hud-line: rgba(168, 50, 50, 0.35);
+  --toast-line: rgba(168, 50, 50, 0.5);
+  --shop-title: #d9a0a0;
+}
+
+[data-theme="goatherd-diwali"] {
+  color-scheme: dark;
+  --color-base-100: oklch(19% 0.055 300);
+  --color-base-200: oklch(23% 0.06 300);
+  --color-base-300: oklch(27% 0.065 300);
+  --color-base-content: oklch(96% 0.02 85);
+  --color-primary: oklch(85% 0.15 85);
+  --color-primary-content: oklch(28% 0.08 70);
+  --color-secondary: oklch(52% 0.13 300);
+  --color-secondary-content: oklch(95% 0.02 300);
+  --color-accent: oklch(78% 0.14 60);
+  --color-accent-content: oklch(26% 0.07 50);
+  --color-neutral: oklch(14% 0.045 300);
+  --color-neutral-content: oklch(90% 0.02 300);
+  --hud-bg: rgba(28, 14, 40, 0.72);
+  --hud-bg-solid: rgba(28, 14, 40, 0.92);
+  --hud-line: rgba(255, 215, 0, 0.3);
+  --toast-line: rgba(255, 215, 0, 0.5);
+  --shop-title: #ffd700;
+}
+
+body.nye #shop-root,
+body.cny #shop-root,
+body.valentines #shop-root,
+body.stpatricks #shop-root,
+body.easter #shop-root,
+body.canada #shop-root,
+body.thanksgiving #shop-root,
+body.halloween #shop-root,
+body.diwali #shop-root {
+  border-left: 4px solid transparent;
+}
+
+body.nye #shop-root {
+  border-image: repeating-linear-gradient(45deg, #ffd700 0 7px, #1a2a6c 7px 14px) 1;
+}
+
+body.cny #shop-root {
+  border-image: repeating-linear-gradient(45deg, #d64545 0 7px, #f4c542 7px 14px) 1;
+}
+
+body.valentines #shop-root {
+  border-image: repeating-linear-gradient(45deg, #ff7eb6 0 7px, #fff0f5 7px 14px) 1;
+}
+
+body.stpatricks #shop-root {
+  border-image: repeating-linear-gradient(45deg, #2e8b57 0 7px, #f4f1e8 7px 14px) 1;
+}
+
+body.easter #shop-root {
+  border-image: repeating-linear-gradient(45deg, #ffe9a0 0 7px, #d6c2ff 7px 14px) 1;
+}
+
+body.canada #shop-root {
+  border-image: repeating-linear-gradient(45deg, #d52b1e 0 7px, #ffffff 7px 14px) 1;
+}
+
+body.thanksgiving #shop-root {
+  border-image: repeating-linear-gradient(45deg, #d2691e 0 7px, #8a5a2b 7px 14px) 1;
+}
+
+body.halloween #shop-root {
+  border-image: repeating-linear-gradient(45deg, #7d3cff 0 7px, #ff8c1a 7px 14px) 1;
+}
+
+body.diwali #shop-root {
+  border-image: repeating-linear-gradient(45deg, #ffd700 0 7px, #4a2a6c 7px 14px) 1;
 }
